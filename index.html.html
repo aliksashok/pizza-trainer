@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Domino's Мейк-лайн Спринт — Тренажер рецептур</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dom-blue: #006491;
+      --dom-blue-dark: #004b6e;
+      --dom-blue-light: #e6f3f8;
+      --dom-red: #E31837;
+      --dom-red-dark: #b8102a;
+      --dom-dough: #F6F1E7;
+      --dom-dough-dark: #EAE0CE;
+      --dom-ink: #111827;
+      --dom-slate: #4B5563;
+      --dom-white: #FFFFFF;
+      --dom-border: #D6CFC2;
+      --dom-green: #15803D;
+      --dom-amber: #D97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      background-color: var(--dom-dough);
+      background-image: radial-gradient(#dfd5c3 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--dom-ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Брендована шапка */
+    header {
+      background: var(--dom-blue);
+      color: var(--dom-white);
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 4px solid var(--dom-red);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      position: relative;
+      z-index: 20;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .domino-tile {
+      width: 32px;
+      height: 32px;
+      transform: rotate(-45deg);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .brand-subtitle {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #bae6fd;
+      margin-top: 2px;
+    }
+
+    .nav-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .nav-btns button {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--dom-white);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 12px;
+      text-transform: uppercase;
+      transition: 0.15s;
+    }
+
+    .nav-btns button.active {
+      background: var(--dom-red);
+      border-color: var(--dom-red);
+    }
+
+    /* Контейнер екранів */
+    .screen {
+      display: none;
+      flex: 1;
+      padding: 16px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* Стартова картка */
+    .hero-card {
+      background: var(--dom-white);
+      max-width: 520px;
+      width: 100%;
+      margin: 20px auto;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(17, 24, 39, 0.12);
+      border: 2px solid var(--dom-blue);
+    }
+
+    .hero-banner {
+      background: var(--dom-blue);
+      color: var(--dom-white);
+      padding: 20px 24px;
+      border-bottom: 4px solid var(--dom-red);
+    }
+
+    .hero-banner h1 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 26px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .hero-banner p {
+      font-size: 13px;
+      color: #e0f2fe;
+      line-height: 1.45;
+    }
+
+    .hero-body { padding: 22px 24px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-weight: 800;
+      margin-bottom: 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--dom-blue-dark);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--dom-border);
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      background: var(--dom-dough);
+      color: var(--dom-ink);
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--dom-blue);
+      background: var(--dom-white);
+    }
+
+    .hint { font-size: 11px; color: var(--dom-slate); margin-top: 4px; }
+
+    .btn-dom-red {
+      width: 100%;
+      background: var(--dom-red);
+      color: var(--dom-white);
+      border: none;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 0 var(--dom-red-dark);
+    }
+
+    .btn-dom-red:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--dom-red-dark); }
+
+    /* Верхня панель показників (KDS HUD) */
+    .kds-hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hud-box {
+      background: var(--dom-white);
+      border: 2px solid var(--dom-blue);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 2px 0 var(--dom-blue);
+      position: relative;
+    }
+
+    .hud-box.timer-box {
+      border-color: var(--dom-red);
+      box-shadow: 0 2px 0 var(--dom-red);
+    }
+
+    .hud-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--dom-slate);
+    }
+
+    .hud-val {
+      font-family: 'Oswald', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--dom-blue-dark);
+      line-height: 1.1;
+    }
+
+    .timer-box .hud-val { color: var(--dom-red); }
+    .hud-val.danger { animation: blink 0.6s infinite; }
+
+    /* Спливаючий штраф часу */
+    .penalty-pop {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      background: var(--dom-red);
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      opacity: 0;
+      transform: translateY(0);
+      pointer-events: none;
+    }
+    .penalty-pop.show {
+      animation: popPenalty 1.1s ease-out forwards;
+    }
+
+    @keyframes popPenalty {
+      0% { opacity: 1; transform: translateY(0) scale(1.15); }
+      70% { opacity: 1; transform: translateY(-6px) scale(1); }
+      100% { opacity: 0; transform: translateY(-12px) scale(0.95); }
+    }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* Робоча зона Мейк-лайну */
+    .makeline-grid {
+      display: grid;
+      grid-template-columns: 245px 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    /* Ліва плашка: Соуси та Моцарела */
+    .base-station {
+      background: var(--dom-blue);
+      color: var(--dom-white);
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid var(--dom-blue-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .station-header {
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-bottom: 1.5px solid rgba(255,255,255,0.25);
+      padding-bottom: 4px;
+    }
+
+    .base-list { display: flex; flex-direction: column; gap: 7px; }
+
+    /* Центральний стіл збору */
+    .assembly-station {
+      background: var(--dom-white);
+      border: 2px solid var(--dom-blue);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Чек замовлення */
+    .ticket-top {
+      background: var(--dom-ink);
+      color: var(--dom-white);
+      padding: 10px 14px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-left: 5px solid var(--dom-red);
+    }
+
+    .ticket-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: #9ca3af;
+    }
+
+    .ticket-pizza-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--dom-white);
+      line-height: 1.1;
+    }
+
+    .lvl-pill {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .lvl-1 { background: var(--dom-green); color: #fff; }
+    .lvl-2 { background: var(--dom-amber); color: #fff; }
+    .lvl-3 { background: var(--dom-red); color: #fff; }
+
+    /* Зона зібраних інгредієнтів */
+    .dough-board {
+      min-height: 86px;
+      background: var(--dom-dough);
+      border: 2px dashed #b8ad98;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 10px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 6px;
+    }
+
+    .board-empty {
+      color: var(--dom-slate);
+      font-size: 12px;
+      font-weight: 600;
+      margin: auto;
+      text-align: center;
+    }
+
+    .ing-chip {
+      background: var(--dom-blue);
+      color: var(--dom-white);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .feedback-line {
+      min-height: 22px;
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .fb-ok { color: var(--dom-green); }
+    .fb-err { color: var(--dom-red); }
+
+    .controls-row { display: flex; gap: 10px; }
+
+    .btn-reset {
+      background: var(--dom-dough-dark);
+      color: var(--dom-ink);
+      border: 2px solid var(--dom-border);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-bake {
+      flex: 1;
+      background: var(--dom-green);
+      color: var(--dom-white);
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0f5c2b;
+    }
+    .btn-bake:active { transform: translateY(2px); box-shadow: 0 1px 0 #0f5c2b; }
+
+    /* Нижня панель топінгів */
+    .toppings-station {
+      background: var(--dom-white);
+      border: 2px solid var(--dom-blue);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .toppings-station-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      text-transform: uppercase;
+      color: var(--dom-blue-dark);
+      border-bottom: 2px solid var(--dom-dough-dark);
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+
+    .toppings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 8px;
+    }
+
+    /* Картка інгредієнта */
+    .ing-btn {
+      background: var(--dom-dough);
+      border: 2px solid var(--dom-border);
+      border-radius: 8px;
+      padding: 7px 5px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .ing-btn.selected {
+      background: var(--dom-blue-light);
+      border-color: var(--dom-red);
+      box-shadow: 0 0 0 2px var(--dom-red) inset;
+    }
+
+    .base-list .ing-btn {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: transparent;
+      flex-direction: row;
+      justify-content: flex-start;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .base-list .ing-btn.selected {
+      background: #fff;
+      border-color: var(--dom-red);
+      box-shadow: 0 0 0 2.5px var(--dom-red);
+    }
+
+    .ing-thumb {
+      width: 42px;
+      height: 42px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: var(--dom-white);
+      border: 1px solid var(--dom-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .base-list .ing-thumb { width: 30px; height: 30px; font-size: 17px; }
+    .ing-label { font-size: 11px; font-weight: 800; line-height: 1.15; color: var(--dom-ink); }
+
+    /* Рейтинг */
+    .board-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    .board-panel {
+      background: var(--dom-white);
+      border: 2px solid var(--dom-blue);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .board-panel-head {
+      background: var(--dom-blue);
+      color: var(--dom-white);
+      padding: 10px 14px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 16px;
+      text-transform: uppercase;
+      border-bottom: 3px solid var(--dom-red);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--dom-dough-dark); }
+    th { font-weight: 800; color: var(--dom-slate); font-size: 10px; text-transform: uppercase; background: var(--dom-dough); }
+    tbody tr:nth-child(1) td { font-weight: 800; color: var(--dom-red); background: #fff5f5; }
+
+    /* АДАПТАЦІЯ ПІД СМАРТФОНИ */
+    @media (max-width: 768px) {
+      .screen { padding: 10px; }
+      header { padding: 8px 12px; }
+      .brand-subtitle { display: none; }
+      .brand-title { font-size: 18px; }
+      .domino-tile { width: 26px; height: 26px; }
+
+      .assembly-station {
+        position: sticky;
+        top: 0;
+        z-index: 18;
+        padding: 10px 12px;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+        margin-bottom: 10px;
+      }
+
+      .makeline-grid {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .ticket-top { padding: 8px 10px; }
+      .ticket-pizza-name { font-size: 20px; }
+      .lvl-pill { font-size: 10px; padding: 4px 8px; }
+
+      .dough-board {
+        min-height: 54px;
+        max-height: 92px;
+        overflow-y: auto;
+        padding: 6px 8px;
+        margin: 8px 0;
+        gap: 5px;
+      }
+      .ing-chip { padding: 4px 8px; font-size: 11px; }
+      .feedback-line { font-size: 12px; min-height: 18px; margin-bottom: 6px; }
+      .btn-reset { padding: 10px 12px; font-size: 12px; }
+      .btn-bake { padding: 10px; font-size: 17px; }
+
+      .base-station { padding: 10px; }
+      .base-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+      .base-list .ing-btn { padding: 6px 8px; }
+      .base-list .ing-thumb { width: 26px; height: 26px; font-size: 15px; }
+
+      .toppings-station { padding: 10px; }
+      .toppings-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .ing-btn { padding: 6px 4px; gap: 3px; }
+      .ing-thumb { width: 36px; height: 36px; font-size: 20px; }
+      .ing-label { font-size: 10.5px; }
+
+      .board-columns { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 380px) {
+      .hud-val { font-size: 19px; }
+      .hud-label { font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand-lockup">
+    <svg class="domino-tile" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="60" height="28" rx="5" fill="#E31837" stroke="#FFFFFF" stroke-width="2.5"/>
+      <circle cx="32" cy="16" r="4.5" fill="#FFFFFF"/>
+      <rect x="2" y="34" width="60" height="28" rx="5" fill="#006491" stroke="#FFFFFF" stroke-width="2.5"/>
+      <circle cx="20" cy="48" r="4.5" fill="#FFFFFF"/>
+      <circle cx="44" cy="48" r="4.5" fill="#FFFFFF"/>
+    </svg>
+    <div>
+      <div class="brand-title">Мейк-лайн Спринт</div>
+      <div class="brand-subtitle">Domino's Pizza • Тренажер рецептур</div>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button id="nav-play" class="active" onclick="showScreen('start-screen')">Зміна</button>
+    <button id="nav-board" onclick="openLeaderboard()">🏆 Топ мережі</button>
+  </div>
+</header>
+
+<!-- ЕКРАН 1: СТАРТ -->
+<div id="start-screen" class="screen active">
+  <div class="hero-card">
+    <div class="hero-banner">
+      <h1>Вихід на Мейк-лайн</h1>
+      <p>У тебе є <strong>2 хвилини</strong>, щоб зібрати максимум піц за стандартами Domino's. Складність замовлень і бали зростають із кожною піцою, а за кожен неправильний або пропущений інгредієнт знімається <strong>-5 секунд</strong>!</p>
+    </div>
+    <div class="hero-body">
+      <div class="form-group">
+        <label for="player-input">Твій нікнейм або ім'я</label>
+        <input type="text" id="player-input" list="players-list" placeholder="Обери зі списку або введи новий..." autocomplete="off" />
+        <datalist id="players-list"></datalist>
+        <div class="hint">Почни вводити свій нік, якщо вже брав участь у змаганнях</div>
+      </div>
+
+      <div class="form-group">
+        <label for="pizzeria-input">Піцерія (номер або локація)</label>
+        <input type="text" id="pizzeria-input" list="pizzerias-list" placeholder="Наприклад: Піцерія №1" autocomplete="off" />
+        <datalist id="pizzerias-list"></datalist>
+      </div>
+
+      <button class="btn-dom-red" onclick="startGame()">Старт зміни • 02:00</button>
+    </div>
+  </div>
+</div>
+
+<!-- ЕКРАН 2: ГРА -->
+<div id="game-screen" class="screen">
+  <div class="kds-hud">
+    <div class="hud-box timer-box">
+      <span class="hud-label">Таймер</span>
+      <span class="hud-val" id="hud-timer">02:00</span>
+      <span class="penalty-pop" id="penalty-pop">-5с</span>
+    </div>
+    <div class="hud-box">
+      <span class="hud-label">Бали</span>
+      <span class="hud-val" id="hud-score">0</span>
+    </div>
+    <div class="hud-box">
+      <span class="hud-label">Піц у піч</span>
+      <span class="hud-val" id="hud-count">0</span>
+    </div>
+    <div class="hud-box">
+      <span class="hud-label">Комбо</span>
+      <span class="hud-val" id="hud-combo">x1</span>
+    </div>
+  </div>
+
+  <div class="makeline-grid">
+    <div class="base-station">
+      <div class="station-header">
+        <span>База: Соуси і Сир</span>
+      </div>
+      <div class="base-list" id="base-container"></div>
+    </div>
+
+    <div class="assembly-station">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-tag">Замовлення KDS:</div>
+          <div class="ticket-pizza-name" id="order-name">Маргарита</div>
+        </div>
+        <span class="lvl-pill lvl-1" id="order-lvl">Рівень 1 • +100</span>
+      </div>
+
+      <div class="dough-board" id="selected-area">
+        <span class="board-empty">Обери соус, моцарелу та топінги...</span>
+      </div>
+
+      <div class="feedback-line" id="feedback-bar"></div>
+
+      <div class="controls-row">
+        <button class="btn-reset" onclick="clearSelection()">Скинути</button>
+        <button class="btn-bake" onclick="checkPizza()">ВІДПРАВИТИ В ПІЧ ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toppings-station">
+    <div class="toppings-station-title">Лінія топінгів та фініш після випікання</div>
+    <div class="toppings-grid" id="toppings-container"></div>
+  </div>
+</div>
+
+<!-- ЕКРАН 3: РЕЗУЛЬТАТ -->
+<div id="result-screen" class="screen">
+  <div class="hero-card" style="text-align: center;">
+    <div class="hero-banner">
+      <h1>Зміну завершено! ⏱️</h1>
+      <p id="result-player-info" style="font-weight: 700; color: #fff;"></p>
+    </div>
+    <div class="hero-body">
+      <div style="font-family: 'Oswald', sans-serif; font-size: 52px; font-weight: 700; color: var(--dom-red); line-height: 1;" id="res-score">0</div>
+      <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--dom-slate); margin: 6px 0 18px;">набраних балів</div>
+      
+      <div style="display: flex; justify-content: space-around; background: var(--dom-dough); border: 2px solid var(--dom-border); padding: 12px; border-radius: 8px; margin-bottom: 18px;">
+        <div><strong id="res-pizzas" style="font-family: 'Oswald', sans-serif; font-size: 22px; color: var(--dom-blue-dark);">0</strong><div style="font-size: 11px; font-weight: 700; text-transform: uppercase;">Піц зібрано</div></div>
+        <div><strong id="res-accuracy" style="font-family: 'Oswald', sans-serif; font-size: 22px; color: var(--dom-blue-dark);">100%</strong><div style="font-size: 11px; font-weight: 700; text-transform: uppercase;">Точність</div></div>
+      </div>
+
+      <div id="sync-status" style="font-size: 12px; font-weight: 600; color: var(--dom-slate); margin-bottom: 16px;">Збереження результату...</div>
+
+      <button class="btn-dom-red" onclick="startGame()" style="margin-bottom: 10px;">Новий спринт</button>
+      <button class="btn-reset" style="width: 100%;" onclick="openLeaderboard()">Рейтинг гравців та піцерій</button>
+    </div>
+  </div>
+</div>
+
+<!-- ЕКРАН 4: РЕЙТИНГ -->
+<div id="leaderboard-screen" class="screen">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 10px;">
+    <h1 style="font-family: 'Oswald', sans-serif; font-size: 22px; text-transform: uppercase; color: var(--dom-blue-dark);">🏆 Таблиця лідерів</h1>
+    <button class="btn-reset" onclick="loadLeaderboardData()">🔄 Оновити</button>
+  </div>
+  
+  <div class="board-columns">
+    <div class="board-panel">
+      <div class="board-panel-head">Топ піцамейкерів (Рекорди)</div>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Гравець</th><th>Піцерія</th><th>Піц</th><th>Бали</th></tr>
+        </thead>
+        <tbody id="top-players-body">
+          <tr><td colspan="5">Завантаження даних...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="board-panel">
+      <div class="board-panel-head">Топ піцерій (Середній бал)</div>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Піцерія</th><th>Спроб</th><th>Середній</th></tr>
+        </thead>
+        <tbody id="top-pizzerias-body">
+          <tr><td colspan="4">Завантаження даних...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwD5NuO7kA5UKz2BPSFBgPirDYMlLohMf6UMo7t5OnfTNcEY8SUaFLRIGTvpDTWy0dxfA/exec";
+
+  const BASE_INGREDIENTS = [
+    { id: 'sauce_dominos', name: "Соус Domino's", img: "🍅" },
+    { id: 'sauce_alfredo', name: "Соус Альфредо", img: "🥛" },
+    { id: 'sauce_bbq', name: "Соус BBQ", img: "🤎" },
+    { id: 'sauce_garlic', name: "Соус часниковий", img: "🧄" },
+    { id: 'mozzarella', name: "Моцарела", img: "🧀" }
+  ];
+
+  const TOPPING_INGREDIENTS = [
+    { id: 'pepperoni', name: "Пепероні", img: "🍕" },
+    { id: 'ham', name: "Шинка", img: "🥓" },
+    { id: 'chicken', name: "Курка", img: "🍗" },
+    { id: 'turkey', name: "Індичка", img: "🦃" },
+    { id: 'bacon', name: "Бекон", img: "🥩" },
+    { id: 'bavarian', name: "Баварські", img: "🌭" },
+    { id: 'salami', name: "Салямі", img: "🔴" },
+    { id: 'chorizo', name: "Чорізо", img: "🌶️" },
+    { id: 'meatballs', name: "Фрикадельки", img: "🧆" },
+    { id: 'pulled_beef', name: "Pulled beef", img: "🍖" },
+    { id: 'tuna', name: "Тунець", img: "🐟" },
+    { id: 'mushrooms', name: "Гриби", img: "🍄" },
+    { id: 'onion', name: "Цибуля", img: "🧅" },
+    { id: 'pepper', name: "Перець", img: "🫑" },
+    { id: 'tomatoes', name: "Томати", img: "🍅" },
+    { id: 'sundried_tomatoes', name: "В'ялені томати", img: "🥀" },
+    { id: 'olives', name: "Оливки", img: "🫒" },
+    { id: 'jalapeno', name: "Халапеньйо", img: "🌵" },
+    { id: 'pineapple', name: "Ананас", img: "🍍" },
+    { id: 'corn', name: "Кукурудза", img: "🌽" },
+    { id: 'pear', name: "Груша", img: "🍐" },
+    { id: 'feta', name: "Фета", img: "⬜" },
+    { id: 'blue_cheese', name: "Блакитний сир", img: "🟦" },
+    { id: 'parmesan', name: "Пармезан", img: "✨" },
+    { id: 'cream_cheese', name: "Крем-сир", img: "🍦" },
+    { id: 'extra_cheese', name: "Екстра сир", img: "🧀" },
+    { id: 'pesto', name: "Песто (фініш)", img: "🌿" },
+    { id: 'burger_sauce', name: "Соус Бургер (фініш)", img: "💛" },
+    { id: 'herbs', name: "Суміш трав (фініш)", img: "🍃" }
+  ];
+
+  const RECIPES = [
+    { name: "Маргарита", level: 1, points: 100, items: ['sauce_dominos', 'mozzarella'] },
+    { name: "Маргарита Гостра", level: 1, points: 100, items: ['sauce_dominos', 'mozzarella', 'jalapeno'] },
+    { name: "Маргарита Салямі", level: 1, points: 100, items: ['sauce_dominos', 'mozzarella', 'salami'] },
+    { name: "Тоні Пепероні", level: 1, points: 100, items: ['sauce_dominos', 'mozzarella', 'pepperoni'] },
+    { name: "Салямі", level: 1, points: 100, items: ['sauce_dominos', 'mozzarella', 'salami'] },
+
+    { name: "Фреш Маргарита", level: 2, points: 200, items: ['sauce_dominos', 'mozzarella', 'tomatoes', 'herbs'] },
+    { name: "Груша з блакитним сиром", level: 2, points: 200, items: ['sauce_alfredo', 'mozzarella', 'pear', 'blue_cheese'] },
+    { name: "Гавайська", level: 2, points: 200, items: ['sauce_dominos', 'mozzarella', 'chicken', 'pineapple'] },
+    { name: "З індичкою", level: 2, points: 200, items: ['sauce_alfredo', 'mozzarella', 'turkey', 'cream_cheese'] },
+    { name: "Грецька", level: 2, points: 200, items: ['sauce_garlic', 'mozzarella', 'tuna', 'olives', 'feta'] },
+    { name: "Песто", level: 2, points: 200, items: ['sauce_dominos', 'mozzarella', 'tomatoes', 'feta', 'pesto'] },
+    { name: "Чікен Песто", level: 2, points: 200, items: ['sauce_garlic', 'mozzarella', 'sundried_tomatoes', 'chicken', 'pesto'] },
+    { name: "Біф Бургер", level: 2, points: 200, items: ['sauce_bbq', 'mozzarella', 'pulled_beef', 'onion', 'burger_sauce'] },
+
+    { name: "Прованс", level: 3, points: 350, items: ['sauce_alfredo', 'mozzarella', 'pepperoni', 'ham', 'tomatoes', 'blue_cheese'] },
+    { name: "Діабло", level: 3, points: 350, items: ['sauce_dominos', 'mozzarella', 'chorizo', 'pepperoni', 'tomatoes', 'jalapeno'] },
+    { name: "MitZZa", level: 3, points: 350, items: ['sauce_dominos', 'mozzarella', 'pepperoni', 'ham', 'bacon', 'bavarian', 'parmesan'] },
+    { name: "Джамайкан Бомбастік", level: 3, points: 350, items: ['sauce_dominos', 'mozzarella', 'chicken', 'mushrooms', 'pepper', 'jalapeno', 'pineapple', 'corn'] },
+    { name: "Екстраваганза", level: 3, points: 350, items: ['sauce_dominos', 'mozzarella', 'pepperoni', 'ham', 'pepper', 'onion', 'mushrooms', 'meatballs', 'olives', 'extra_cheese'] }
+  ];
+
+  let timerInterval = null;
+  let timeLeft = 120;
+  let score = 0;
+  let pizzasDone = 0;
+  let attempts = 0;
+  let combo = 1;
+  let currentRecipe = null;
+  let selectedIds = new Set();
+  let lastPizzaName = "";
+
+  const ALL_ING_MAP = {};
+  [...BASE_INGREDIENTS, ...TOPPING_INGREDIENTS].forEach(i => ALL_ING_MAP[i.id] = i);
+
+  function renderIngredients() {
+    const baseBox = document.getElementById('base-container');
+    const topBox = document.getElementById('toppings-container');
+    baseBox.innerHTML = '';
+    topBox.innerHTML = '';
+
+    BASE_INGREDIENTS.forEach(item => baseBox.appendChild(createIngCard(item)));
+    TOPPING_INGREDIENTS.forEach(item => topBox.appendChild(createIngCard(item)));
+  }
+
+  function createIngCard(item) {
+    const div = document.createElement('div');
+    div.className = 'ing-btn';
+    div.id = 'ing-' + item.id;
+    div.onclick = () => toggleIngredient(item.id);
+
+    const media = item.img.startsWith('http')
+      ? `<img src="${item.img}" class="ing-thumb" alt="${item.name}">`
+      : `<div class="ing-thumb">${item.img}</div>`;
+
+    div.innerHTML = `${media}<div class="ing-label">${item.name}</div>`;
+    return div;
+  }
+
+  function toggleIngredient(id) {
+    if (navigator.vibrate) navigator.vibrate(15);
+    if (selectedIds.has(id)) selectedIds.delete(id);
+    else selectedIds.add(id);
+    updateSelectionUI();
+  }
+
+  function clearSelection() {
+    selectedIds.clear();
+    updateSelectionUI();
+    document.getElementById('feedback-bar').innerHTML = '';
+  }
+
+  function updateSelectionUI() {
+    document.querySelectorAll('.ing-btn').forEach(el => el.classList.remove('selected'));
+    const area = document.getElementById('selected-area');
+    area.innerHTML = '';
+
+    if (selectedIds.size === 0) {
+      area.innerHTML = '<span class="board-empty">Обери соус, моцарелу та топінги...</span>';
+      return;
+    }
+
+    selectedIds.forEach(id => {
+      const card = document.getElementById('ing-' + id);
+      if (card) card.classList.add('selected');
+
+      const chip = document.createElement('div');
+      chip.className = 'ing-chip';
+      chip.innerHTML = `${ALL_ING_MAP[id].name} <span>✕</span>`;
+      chip.onclick = () => toggleIngredient(id);
+      area.appendChild(chip);
+    });
+  }
+
+  function pickNextRecipe() {
+    let targetLevel = 1;
+    if (pizzasDone >= 3 && pizzasDone < 7) targetLevel = 2;
+    else if (pizzasDone >= 7) targetLevel = 3;
+
+    let pool = RECIPES.filter(r => r.level === targetLevel && r.name !== lastPizzaName);
+    if (pool.length === 0 || Math.random() < 0.2) {
+      pool = RECIPES.filter(r => r.name !== lastPizzaName);
+    }
+
+    currentRecipe = pool[Math.floor(Math.random() * pool.length)];
+    lastPizzaName = currentRecipe.name;
+
+    document.getElementById('order-name').textContent = currentRecipe.name;
+    const badge = document.getElementById('order-lvl');
+    badge.className = `lvl-pill lvl-${currentRecipe.level}`;
+    badge.textContent = `Рівень ${currentRecipe.level} • +${currentRecipe.points}`;
+    
+    clearSelection();
+  }
+
+  function renderTimerDisplay() {
+    const timerEl = document.getElementById('hud-timer');
+    const safeTime = Math.max(0, timeLeft);
+    const m = String(Math.floor(safeTime / 60)).padStart(2, '0');
+    const s = String(safeTime % 60).padStart(2, '0');
+    timerEl.textContent = `${m}:${s}`;
+    if (safeTime <= 15) timerEl.classList.add('danger');
+  }
+
+  function showPenaltyBadge(sec) {
+    const pop = document.getElementById('penalty-pop');
+    pop.textContent = `-${sec}с`;
+    pop.classList.remove('show');
+    void pop.offsetWidth; // Перезапуск CSS-анімації
+    pop.classList.add('show');
+  }
+
+  function checkPizza() {
+    if (!currentRecipe) return;
+    attempts++;
+
+    const req = new Set(currentRecipe.items);
+    const missing = [...req].filter(x => !selectedIds.has(x)).map(id => ALL_ING_MAP[id].name);
+    const extra = [...selectedIds].filter(x => !req.has(x)).map(id => ALL_ING_MAP[id].name);
+
+    const fb = document.getElementById('feedback-bar');
+    const errorCount = missing.length + extra.length;
+
+    if (errorCount === 0) {
+      if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+      const earned = Math.round(currentRecipe.points * (1 + (combo - 1) * 0.1));
+      score += earned;
+      pizzasDone++;
+      combo++;
+
+      fb.className = 'feedback-line fb-ok';
+      fb.textContent = `✅ ВІДМІННО! +${earned} балів`;
+      updateHUD();
+      setTimeout(() => pickNextRecipe(), 450);
+    } else {
+      if (navigator.vibrate) navigator.vibrate(140);
+      combo = 1;
+      updateHUD();
+
+      // Штраф: -5 секунд за кожен пропущений або зайвий інгредієнт
+      const penaltySec = errorCount * 5;
+      timeLeft = Math.max(0, timeLeft - penaltySec);
+      renderTimerDisplay();
+      showPenaltyBadge(penaltySec);
+
+      let msg = `❌ ПОМИЛКА (-${penaltySec} с): `;
+      if (missing.length) msg += `немає [${missing.join(', ')}]. `;
+      if (extra.length) msg += `зайве [${extra.join(', ')}].`;
+      fb.className = 'feedback-line fb-err';
+      fb.textContent = msg;
+
+      if (timeLeft <= 0) {
+        setTimeout(() => endGame(), 400);
+      }
+    }
+  }
+
+  function updateHUD() {
+    document.getElementById('hud-score').textContent = score;
+    document.getElementById('hud-count').textContent = pizzasDone;
+    document.getElementById('hud-combo').textContent = 'x' + combo;
+  }
+
+  function startGame() {
+    const player = document.getElementById('player-input').value.trim();
+    const pizzeria = document.getElementById('pizzeria-input').value.trim();
+
+    if (!player) {
+      alert('Будь ласка, введи або обери свій нікнейм перед стартом!');
+      return;
+    }
+
+    localStorage.setItem('last_player', player);
+    localStorage.setItem('last_pizzeria', pizzeria);
+
+    timeLeft = 120;
+    score = 0;
+    pizzasDone = 0;
+    attempts = 0;
+    combo = 1;
+    updateHUD();
+
+    const timerEl = document.getElementById('hud-timer');
+    timerEl.classList.remove('danger');
+    renderTimerDisplay();
+
+    showScreen('game-screen');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    pickNextRecipe();
+
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      renderTimerDisplay();
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+  }
+
+  async function endGame() {
+    clearInterval(timerInterval);
+    const player = document.getElementById('player-input').value.trim();
+    const pizzeria = document.getElementById('pizzeria-input').value.trim() || 'Без локації';
+    const accuracy = attempts > 0 ? Math.round((pizzasDone / attempts) * 100) + '%' : '0%';
+
+    document.getElementById('result-player-info').textContent = `${player} • ${pizzeria}`;
+    document.getElementById('res-score').textContent = score;
+    document.getElementById('res-pizzas').textContent = pizzasDone;
+    document.getElementById('res-accuracy').textContent = accuracy;
+
+    showScreen('result-screen');
+
+    const statusEl = document.getElementById('sync-status');
+    saveLocalHistory({ player, pizzeria, score, pizzas: pizzasDone, accuracy });
+
+    if (!SCRIPT_URL) {
+      statusEl.textContent = 'Збережено локально';
+      return;
+    }
+
+    statusEl.textContent = 'Відправка результату в загальну таблицю...';
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ player, pizzeria, score, pizzas: pizzasDone, accuracy })
+      });
+      statusEl.textContent = '✅ Результат успішно записано в таблицю змагань!';
+    } catch (e) {
+      statusEl.textContent = '⚠️ Помилка мережі. Результат збережено в браузері.';
+    }
+  }
+
+  function saveLocalHistory(entry) {
+    const hist = JSON.parse(localStorage.getItem('pizza_local_stats') || '[]');
+    hist.push(entry);
+    localStorage.setItem('pizza_local_stats', JSON.stringify(hist));
+  }
+
+  async function loadLeaderboardData() {
+    const pBody = document.getElementById('top-players-body');
+    const zBody = document.getElementById('top-pizzerias-body');
+
+    if (SCRIPT_URL) {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+
+        document.getElementById('players-list').innerHTML = data.players.map(p => `<option value="${p}">`).join('');
+        document.getElementById('pizzerias-list').innerHTML = data.pizzerias.map(z => `<option value="${z}">`).join('');
+
+        pBody.innerHTML = data.topPlayers.length
+          ? data.topPlayers.map((p, idx) => `<tr><td>${idx+1}</td><td>${p.name}</td><td>${p.pizzeria}</td><td>${p.pizzas}</td><td><strong>${p.score}</strong></td></tr>`).join('')
+          : '<tr><td colspan="5">Ще немає зіграних ігор</td></tr>';
+
+        zBody.innerHTML = data.topPizzerias.length
+          ? data.topPizzerias.map((z, idx) => `<tr><td>${idx+1}</td><td>${z.name}</td><td>${z.games}</td><td><strong>${z.avgScore}</strong></td></tr>`).join('')
+          : '<tr><td colspan="4">Ще немає даних по піцеріях</td></tr>';
+        return;
+      } catch (e) {
+        console.warn('Помилка читання з Google Таблиці');
+      }
+    }
+
+    const hist = JSON.parse(localStorage.getItem('pizza_local_stats') || '[]');
+    const sorted = [...hist].sort((a, b) => b.score - a.score).slice(0, 10);
+    pBody.innerHTML = sorted.length
+      ? sorted.map((p, idx) => `<tr><td>${idx+1}</td><td>${p.player}</td><td>${p.pizzeria}</td><td>${p.pizzas}</td><td><strong>${p.score}</strong></td></tr>`).join('')
+      : '<tr><td colspan="5">Зіграй першу зміну, щоб потрапити в рейтинг!</td></tr>';
+    zBody.innerHTML = '<tr><td colspan="4">Немає даних для командного заліку</td></tr>';
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('nav-play').classList.toggle('active', id !== 'leaderboard-screen');
+    document.getElementById('nav-board').classList.toggle('active', id === 'leaderboard-screen');
+  }
+
+  function openLeaderboard() {
+    showScreen('leaderboard-screen');
+    loadLeaderboardData();
+  }
+
+  window.onload = () => {
+    renderIngredients();
+    document.getElementById('player-input').value = localStorage.getItem('last_player') || '';
+    document.getElementById('pizzeria-input').value = localStorage.getItem('last_pizzeria') || '';
+    loadLeaderboardData();
+  };
+</script>
+
+</body>
+</html>
